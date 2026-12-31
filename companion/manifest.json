@@ -1,0 +1,28 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "magichome-bulb",
+	"name": "magichome-bulb",
+	"shortname": "magichome-bulb",
+	"description": "Controls Magic Home WiFi bulbs and LED controllers",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/bitfocus/companion-module-magichome-bulb.git",
+	"bugs": "https://github.com/bitfocus/companion-module-magichome-bulb/issues",
+	"maintainers": [
+		{
+			"name": "Joseph Adams",
+			"email": "josephdadams@gmail.com"
+		}
+	],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../src/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Magic Home",
+	"products": ["Bulb"],
+	"keywords": ["Bulb", "Lighting", "LED"]
+}

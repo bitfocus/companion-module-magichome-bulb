@@ -1,0 +1,23 @@
+// The ids are the names the magic-home library uses, including the spelling of blue_stobe_flash
+export const PATTERNS = [
+	{ id: 'seven_color_cross_fade', label: 'Seven Color Cross Fade' },
+	{ id: 'red_gradual_change', label: 'Red Gradual Change' },
+	{ id: 'green_gradual_change', label: 'Green Gradual Change' },
+	{ id: 'blue_gradual_change', label: 'Blue Gradual Change' },
+	{ id: 'yellow_gradual_change', label: 'Yellow Gradual Change' },
+	{ id: 'cyan_gradual_change', label: 'Cyan Gradual Change' },
+	{ id: 'purple_gradual_change', label: 'Purple Gradual Change' },
+	{ id: 'white_gradual_change', label: 'White Gradual Change' },
+	{ id: 'red_green_cross_fade', label: 'Red Green Cross Fade' },
+	{ id: 'red_blue_cross_fade', label: 'Red Blue Cross Fade' },
+	{ id: 'green_blue_cross_fade', label: 'Green Blue Cross Fade' },
+	{ id: 'seven_color_strobe_flash', label: 'Seven Color Strobe Flash' },
+	{ id: 'red_strobe_flash', label: 'Red Strobe Flash' },
+	{ id: 'green_strobe_flash', label: 'Green Strobe Flash' },
+	{ id: 'blue_stobe_flash', label: 'Blue Strobe Flash' },
+	{ id: 'yellow_strobe_flash', label: 'Yellow Strobe Flash' },
+	{ id: 'cyan_strobe_flash', label: 'Cyan Strobe Flash' },
+	{ id: 'purple_strobe_flash', label: 'Purple Strobe Flash' },
+	{ id: 'white_strobe_flash', label: 'White Strobe Flash' },
+	{ id: 'seven_color_jumping', label: 'Seven Color Jumping' },
+]

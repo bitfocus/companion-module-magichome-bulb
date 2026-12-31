@@ -1,27 +1,20 @@
-module.exports = {
-	// ##########################
-	// #### Define Feedbacks ####
-	// ##########################
-	setFeedbacks: function (i) {
-		var self = i
-		var feedbacks = {}
+import { combineRgb } from '@companion-module/base'
 
-		const foregroundColor = self.rgb(255, 255, 255) // White
-		const backgroundColorRed = self.rgb(255, 0, 0) // Red
+const WHITE = combineRgb(255, 255, 255)
+export const OFF_STYLE = { color: WHITE, bgcolor: combineRgb(255, 0, 0) }
+export const ON_STYLE = { color: WHITE, bgcolor: combineRgb(0, 255, 0) }
 
-		feedbacks.powerState = {
+export function getFeedbacks(instance) {
+	return {
+		powerState: {
 			type: 'boolean',
-			label: 'Power State',
-			description: 'Indicate if Bulb is On or Off',
-			style: {
-				color: foregroundColor,
-				bgcolor: backgroundColorRed,
-			},
+			name: 'Bulb is on or off',
+			defaultStyle: OFF_STYLE,
 			options: [
 				{
 					type: 'dropdown',
-					label: 'Indicate in X State',
 					id: 'option',
+					label: 'State',
 					default: 1,
 					choices: [
 						{ id: 0, label: 'Off' },
@@ -29,16 +22,7 @@ module.exports = {
 					],
 				},
 			],
-			callback: function (feedback, bank) {
-				var opt = feedback.options
-				if (self.BULBINFO.on == opt.option) {
-					return true;
-				}
-
-				return false
-			}
-		}
-
-		return feedbacks
+			callback: ({ options }) => instance.device?.state?.on === (options.option === 1),
+		},
 	}
 }

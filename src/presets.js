@@ -1,303 +1,77 @@
-module.exports = {
-	setPresets: function (i) {
-		var self = i
-		var presets = []
+import { combineRgb } from '@companion-module/base'
+import { OFF_STYLE, ON_STYLE } from './feedbacks.js'
+import { PATTERNS } from './patterns.js'
 
-		const foregroundColor = self.rgb(255, 255, 255) // White
-		const backgroundColorRed = self.rgb(255, 0, 0) // Red
-		const backgroundColorGreen = self.rgb(0, 255, 0) // Green
-		const backgroundColorOrange = self.rgb(255, 102, 0) // Orange
+const WHITE = combineRgb(255, 255, 255)
+const BLACK = combineRgb(0, 0, 0)
 
-		// ########################
-		// #### Power Presets ####
-		// ########################
+export function getPresets() {
+	const button = (name, text, size, down, { up = [], feedbacks = [], bgcolor = BLACK } = {}) => ({
+		type: 'simple',
+		name,
+		style: { text, size, color: WHITE, bgcolor },
+		steps: [{ down: [down], up }],
+		feedbacks,
+	})
+	const action = (actionId, options = {}) => ({ actionId, options })
+	const isOff = { feedbackId: 'powerState', options: { option: 0 }, style: OFF_STYLE }
+	const isOn = { feedbackId: 'powerState', options: { option: 1 }, style: ON_STYLE }
+	const colour = (name, color) => button(name, '', 18, action('colorPicker', { color }), { bgcolor: color })
+	const template = (name, text, variableName, startupValue, down) => ({
+		...button(name, text, 14, down),
+		localVariables: [{ variableType: 'simple', variableName, startupValue }],
+	})
 
-		presets.push({
-			category: 'Power',
-			label: 'Power On',
-			bank: {
-				style: 'text',
-				text: 'Power\\nON',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'powerOn'
-				}
-			],
-			feedbacks: [
-				{
-					type: 'powerState',
-					options: {
-						option: 1
-					},
-					style: {
-						color: foregroundColor,
-						bgcolor: backgroundColorGreen
-					}
-				}
-			]
-		})
+	const presets = {
+		powerOn: button('Power On', 'Power\\nON', 18, action('powerOn'), { feedbacks: [isOn] }),
+		powerOff: button('Power Off', 'Power\\nOFF', 18, action('powerOff'), { feedbacks: [isOff] }),
+		powerToggle: button('Power Toggle', 'Power\\nTOGGLE', 18, action('powerToggle'), { feedbacks: [isOff, isOn] }),
+		brightnessUp: button('Brightness Up (hold)', 'Brightness Up', 14, action('brightnessUp', { rate: 50 }), {
+			up: [action('brightnessUpStop')],
+		}),
+		brightnessDown: button('Brightness Down (hold)', 'Brightness Down', 14, action('brightnessDown', { rate: 50 }), {
+			up: [action('brightnessDownStop')],
+		}),
+		brightness: template(
+			'Set Brightness',
+			'$(local:brightness)%',
+			'brightness',
+			100,
+			action('brightness', { brightness: { isExpression: true, value: '$(local:brightness)' } }),
+		),
+		warmWhite: button('Warm White', 'WARM\\nWHITE', 18, action('warmWhite')),
+		coolWhite: button('Cool White', 'COOL\\nWHITE', 18, action('coolWhite')),
+		red: colour('Red', combineRgb(255, 0, 0)),
+		green: colour('Green', combineRgb(0, 255, 0)),
+		blue: colour('Blue', combineRgb(0, 0, 255)),
+	}
+	const patterns = PATTERNS.map(({ id, label }) => {
+		presets[`pattern_${id}`] = button(label, label, 14, action('pattern', { pattern: id, speed: 85 }))
+		return `pattern_${id}`
+	})
 
-		presets.push({
-			category: 'Power',
-			label: 'Power Off',
-			bank: {
-				style: 'text',
-				text: 'Power\\nOFF',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'powerOff'
-				}
-			],
-			feedbacks: [
-				{
-					type: 'powerState',
-					options: {
-						option: 0
-					},
-					style: {
-						color: foregroundColor,
-						bgcolor: backgroundColorRed
-					}
-				}
-			]
-		})
-
-		presets.push({
-			category: 'Power',
-			label: 'Power Toggle',
-			bank: {
-				style: 'text',
-				text: 'Power\\nTOGGLE',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'powerToggle'
-				}
-			],
-			feedbacks: [
-				{
-					type: 'powerState',
-					options: {
-						option: 0
-					},
-					style: {
-						color: foregroundColor,
-						bgcolor: backgroundColorRed
-					}
-				},
-				{
-					type: 'powerState',
-					options: {
-						option: 1
-					},
-					style: {
-						color: foregroundColor,
-						bgcolor: backgroundColorGreen
-					}
-				}
-			]
-		})
-
-		presets.push({
-			category: 'Brightness',
-			label: 'Brightness\\nUp',
-			bank: {
-				style: 'text',
-				text: 'Brightness Up',
-				size: '14',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'brightnessUp',
-					options: {
-						rate: 50
-					}
-				}
-			],
-			release_actions: [
-				{
-					action: 'brightnessUpStop'
-				}
-			]
-		})
-
-		presets.push({
-			category: 'Brightness',
-			label: 'Brightness\\nDown',
-			bank: {
-				style: 'text',
-				text: 'Brightness Down',
-				size: '14',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'brightnessDown',
-					options: {
-						rate: 50
-					}
-				}
-			],
-			release_actions: [
-				{
-					action: 'brightnessDownStop'
-				}
-			]
-		})
-
-		for (let i = 10; i <= 100; i = i + 10) {
-			presets.push({
-				category: 'Brightness',
-				label: 'Brightness ' + i + '%',
-				bank: {
-					style: 'text',
-					text: i + '%',
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
+	return {
+		presets,
+		structure: [
+			{ id: 'power', name: 'Power', definitions: ['powerOn', 'powerOff', 'powerToggle'] },
+			{
+				id: 'brightness',
+				name: 'Brightness',
+				definitions: [
+					{ id: 'fade', name: 'Fade', type: 'simple', presets: ['brightnessUp', 'brightnessDown'] },
 					{
-						action: 'brightness',
-						options: {
-							brightness: i 
-						}
-					}
-				]
-			})
-		}
-
-		presets.push({
-			category: 'Whites',
-			label: 'Warm White',
-			bank: {
-				style: 'text',
-				text: 'WARM\\nWHITE',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
+						id: 'level',
+						name: 'Level',
+						type: 'template',
+						presetId: 'brightness',
+						templateVariableName: 'brightness',
+						templateValues: Array.from({ length: 10 }, (_, i) => ({ name: `${i * 10 + 10}%`, value: i * 10 + 10 })),
+					},
+				],
 			},
-			actions: [
-				{
-					action: 'warmWhite',
-				}
-			]
-		})
-
-		presets.push({
-			category: 'Whites',
-			label: 'Cool White',
-			bank: {
-				style: 'text',
-				text: 'COOL\\nWHITE',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'coolWhite'
-				}
-			]
-		})
-
-		presets.push({
-			category: 'Colors',
-			label: 'Red',
-			bank: {
-				style: 'text',
-				text: '',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(255, 0, 0)
-			},
-			actions: [
-				{
-					action: 'colorPicker',
-					options: {
-						color: self.rgb(255, 0, 0)
-					}
-				}
-			]
-		})
-
-		presets.push({
-			category: 'Colors',
-			label: 'Green',
-			bank: {
-				style: 'text',
-				text: '',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 255, 0)
-			},
-			actions: [
-				{
-					action: 'colorPicker',
-					options: {
-						color: self.rgb(0, 255, 0)
-					}
-				}
-			]
-		})
-
-		presets.push({
-			category: 'Colors',
-			label: 'Blue',
-			bank: {
-				style: 'text',
-				text: '',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 255)
-			},
-			actions: [
-				{
-					action: 'colorPicker',
-					options: {
-						color: self.rgb(0, 0, 255)
-					}
-				}
-			]
-		})
-
-		for (let i = 0; i < self.CHOICES_PATTERNS.length; i++) {
-			presets.push({
-				category: 'Patterns',
-				label: self.CHOICES_PATTERNS[i].label,
-				bank: {
-					style: 'text',
-					text: self.CHOICES_PATTERNS[i].label,
-					size: '14',
-					color: '16777215',
-					bgcolor: self.rgb(0, 0, 0)
-				},
-				actions: [
-					{
-						action: 'pattern',
-						options: {
-							pattern: self.CHOICES_PATTERNS[i].id,
-							speed: 85
-						}
-					}
-				]
-			})
-		}
-
-		return presets
+			{ id: 'whites', name: 'Whites', definitions: ['warmWhite', 'coolWhite'] },
+			{ id: 'colors', name: 'Colors', definitions: ['red', 'green', 'blue'] },
+			{ id: 'patterns', name: 'Patterns', definitions: patterns },
+		],
 	}
 }
