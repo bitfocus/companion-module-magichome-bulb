@@ -1,64 +1,37 @@
-module.exports = {
-	// ##########################
-	// #### Define Variables ####
-	// ##########################
-	setVariables: function (i) {
-		var self = i
-		var variables = []
+import { toNumber } from './colours.js'
+import { PATTERNS } from './patterns.js'
 
-		variables.push({ name: 'bulb_type', label: 'Bulb Type' });
+const WHITE = { red: 255, green: 255, blue: 255 }
 
-		variables.push({ name: 'power_state', label: 'Power State' });
+export const VARIABLES = {
+	bulb_type: { name: 'Bulb Type' },
+	power_state: { name: 'Power State' },
+	color_rgb: { name: 'Current Color RGB' },
+	color_hex: { name: 'Current Color Hex' },
+	color_decimal: { name: 'Current Color Decimal' },
+	warm_white: { name: 'Warm White Level' },
+	cold_white: { name: 'Cold White Level' },
+	pattern: { name: 'Current Pattern' },
+	pattern_speed: { name: 'Current Pattern Speed' },
+	brightness: { name: 'Brightness' },
+}
 
-		variables.push({ name: 'color_rgb', label: 'Current Color RGB' });
-		variables.push({ name: 'color_hex', label: 'Current Color Hex' });
-		variables.push({ name: 'color_decimal', label: 'Current Color Decimal' });
-
-		variables.push({ name: 'warm_white', label: 'Warm White Level' });
-		variables.push({ name: 'cold_white', label: 'Cold White Level' });
-
-		variables.push({ name: 'pattern', label: 'Current Pattern' });
-		variables.push({ name: 'pattern_speed', label: 'Current Pattern Speed' });
-
-		variables.push({ name: 'brightness', label: 'Brightness'});
-
-		return variables
-	},
-
-	// #########################
-	// #### Check Variables ####
-	// #########################
-	checkVariables: function (i) {
-		try {
-			var self = i;
-
-			self.setVariable('bulb_type', self.BULBINFO.type);
-
-			self.setVariable('power_state', (self.BULBINFO.on ? 'On' : 'Off'));
-			
-			self.setVariable('color_rgb', self.CURRENT_COLOR_RGB.r + ',' + self.CURRENT_COLOR_RGB.g + ',' + self.CURRENT_COLOR_RGB.b);
-			self.setVariable('color_hex', self.CURRENT_COLOR_HEX);
-			self.setVariable('color_decimal', self.CURRENT_COLOR_DECIMAL);
-
-			self.setVariable('warm_white', self.BULBINFO.warm_white);
-			self.setVariable('cold_white', self.BULBINFO.cold_white);
-
-			let pattern = self.CHOICES_PATTERNS.find((PATTERN) => PATTERN.id == self.BULBINFO.pattern);
-			if (pattern) {
-				self.setVariable('pattern', pattern.label);
-				self.setVariable('pattern_speed', Math.round(self.BULBINFO.speed));
-			}
-			else {
-				self.setVariable('pattern', '');
-				self.setVariable('pattern_speed', '');
-			}
-
-			self.setVariable('brightness', self.CURRENT_BRIGHTNESS);
-		}
-		catch(error) {
-			if (String(error).indexOf('Cannot use \'in\' operator to search') === -1) {
-				self.log('error', 'Error from Bulb: ' + String(error));
-			}
-		}
+/** @param {import('./bulb.js').Bulb} bulb */
+export function getVariableValues({ state, brightness }) {
+	if (!state) return { brightness }
+	const { type, on, color, warm_white: warm, cold_white: cold = 0, speed } = state
+	const shown = warm || cold ? WHITE : color
+	const pattern = PATTERNS.find(({ id }) => id === state.pattern)
+	return {
+		bulb_type: type,
+		power_state: on ? 'On' : 'Off',
+		color_rgb: `${shown.red},${shown.green},${shown.blue}`,
+		color_hex: `#${toNumber(shown).toString(16).padStart(6, '0')}`,
+		color_decimal: toNumber(shown),
+		warm_white: warm,
+		cold_white: cold,
+		pattern: pattern?.label ?? '',
+		pattern_speed: pattern ? Math.round(speed) : '',
+		brightness,
 	}
 }
